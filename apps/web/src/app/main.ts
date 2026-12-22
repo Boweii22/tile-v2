@@ -7,6 +7,7 @@ import './app.css';
 import {
   BANK_CARD,
   BRAND,
+  deviceToTable,
   estimateBezel,
   estimatePxPerMm,
   footprint,
@@ -17,7 +18,6 @@ import {
   type Rotation,
   type Vec,
 } from '@tile/core';
-import pond from '@tile/world-pond';
 import type { World } from '@tile/sdk';
 import { t } from '../i18n/index.ts';
 import { redeemCode, RelayTransport, type RelayProblem } from '../net/relay.ts';
@@ -25,9 +25,11 @@ import { ScreenView } from '../runtime/screen.ts';
 import { canFullscreen, enterFullscreen, exitFullscreen, isFullscreen, needsHomeScreenTip, onFullscreenChange, toggleFullscreen } from './fullscreen.ts';
 import { qrSvg } from './qr.ts';
 import { newDeviceId, newSecret, roomLink, savedPlace, savedPxPerMm, savePlace, savePxPerMm, secretFromHash } from './room.ts';
+import { startTilt, tiltLikely, type TiltResult } from './tilt.ts';
+import { DEFAULT_WORLD, requestedWorld, secretForWorld, WORLDS, worldOf } from '../worlds.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const world = pond as World<unknown>;
+let world: World<unknown> = WORLDS[DEFAULT_WORLD]!.world;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(pointer: coarse)');
 
@@ -51,6 +53,11 @@ const text: [string, Parameters<typeof t>[0]][] = [
   ['m-close', 'menu.close'],
   ['m-insecure', 'menu.insecure'],
   ['m-homescreen', 'menu.homeScreen'],
+  ['m-tilt', 'menu.tilt'],
+  ['tilt-title', 'tilt.title'],
+  ['tilt-body', 'tilt.body'],
+  ['tilt-use', 'tilt.use'],
+  ['tilt-drag', 'tilt.drag'],
   ['map-title', 'map.title'],
   ['map-body', 'map.body'],
   ['map-done', 'map.done'],
@@ -62,6 +69,7 @@ const text: [string, Parameters<typeof t>[0]][] = [
 ];
 for (const [id, key] of text) $(id).textContent = t(key);
 $('sea').setAttribute('aria-label', t('live.canvas'));
+const canvasLabel = () => $('sea').setAttribute('aria-label', t(world.id === 'pour' ? 'live.canvas.pour' : 'live.canvas'));
 $('sea').setAttribute('role', 'img');
 
 let announceTimer = 0;
@@ -82,7 +90,7 @@ function showStart(): void {
 
 $('s-join').addEventListener('click', () => {
   enterFullscreen(); // inside the tap, which browsers require
-  enterRoom(newSecret());
+  enterRoom(secretForWorld(newSecret(), requestedWorld()));
 });
 
 $('s-form').addEventListener('submit', async (e) => {
@@ -125,6 +133,8 @@ function screenSize(ppm: number): { width: number; height: number } {
 
 function enterRoom(secret: string): void {
   if (live) live.stop();
+  world = worldOf(secret);
+  canvasLabel();
   history.replaceState(null, '', `#r=${secret}`);
   $('start').hidden = true;
   $('live').hidden = false;
@@ -223,6 +233,7 @@ function enterRoom(secret: string): void {
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVisible);
       offSession();
+      stopTilt();
       session.leave();
       void releaseAwake();
     },
@@ -234,7 +245,92 @@ function enterRoom(secret: string): void {
   showFullButton();
   $('m-homescreen').hidden = !needsHomeScreenTip();
   $('pill').focus({ preventScroll: true });
+  offerTilt();
 }
+
+// ---------- tilt (worlds played by tipping the screen) ----------
+
+let tiltOff: (() => void) | null = null;
+let note = '';
+let noteUntil = 0;
+
+function say(msg: string): void {
+  note = msg;
+  noteUntil = performance.now() + 6000;
+  announce(msg);
+  updateStatus();
+}
+
+function tiltWanted(): boolean {
+  return !!world.tilt && tiltLikely(coarse.matches);
+}
+
+/** Ask once, with the reason, before any permission prompt. */
+function offerTilt(): void {
+  $('m-tilt').hidden = !tiltWanted();
+  if (!tiltWanted() || tiltOff) return;
+  open('tilt');
+  $('tilt-use').focus({ preventScroll: true });
+}
+
+function stopTilt(): void {
+  tiltOff?.();
+  tiltOff = null;
+  live?.session.tilt(null);
+}
+
+$('tilt-use').addEventListener('click', async () => {
+  closeSheets();
+  const session = live?.session;
+  if (!session) return;
+  const { result, stop } = await startTilt((v) => session.tilt(v)); // inside the tap
+  if (live?.session !== session) return stop();
+  const msgs: Record<TiltResult, Parameters<typeof t>[0]> = {
+    on: 'tilt.on',
+    denied: 'tilt.denied',
+    unavailable: 'tilt.unavailable',
+    insecure: 'tilt.insecure',
+  };
+  if (result === 'on') {
+    tiltOff = stop;
+    $('m-tilt').hidden = true;
+  }
+  say(t(msgs[result]));
+});
+$('tilt-drag').addEventListener('click', () => {
+  closeSheets();
+  say(t('tilt.denied'));
+});
+$('m-tilt').addEventListener('click', () => {
+  open('tilt');
+  $('tilt-use').focus();
+});
+
+// Arrow keys drag the water left and right: the keyboard way to play.
+const KEY_POINTER = 9001;
+let keyDir = 0;
+function keyDrag(dir: number, at: number): void {
+  if (!live || !world.arrowDrag) return;
+  const d = live.session.device;
+  if (!d) return;
+  const centre = deviceToTable(d, { x: d.width / 2, y: d.height / 2 });
+  if (keyDir !== 0) live.view.up(KEY_POINTER, at);
+  keyDir = dir;
+  if (dir === 0) return;
+  live.view.down(KEY_POINTER, centre, at);
+  live.view.move(KEY_POINTER, deviceToTable(d, { x: d.width * (0.5 + dir * 0.35), y: d.height / 2 }), at + 16);
+}
+addEventListener('keydown', (e) => {
+  if (!live || !world.arrowDrag || anySheetOpen() || e.repeat) return;
+  if (e.target instanceof HTMLInputElement) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    keyDrag(e.key === 'ArrowLeft' ? -1 : 1, e.timeStamp);
+  }
+});
+addEventListener('keyup', (e) => {
+  if ((e.key === 'ArrowLeft' && keyDir === -1) || (e.key === 'ArrowRight' && keyDir === 1)) keyDrag(0, e.timeStamp);
+});
 
 function leave(): void {
   live?.stop();
@@ -268,7 +364,7 @@ addEventListener('pointermove', (e) => {
 
 // ---------- sheets ----------
 
-const sheets = ['card', 'menu', 'map', 'size'] as const;
+const sheets = ['card', 'menu', 'map', 'size', 'tilt'] as const;
 type Sheet = (typeof sheets)[number];
 let cardDismissed = false;
 
@@ -607,6 +703,7 @@ function updateStatus(): void {
     if (silent.length === 1) msg = t('problem.silent', { n: numberOf(silent[0]!) });
     else if (silent.length > 1) msg = t('problem.silentMany', { count: silent.length });
   }
+  if (!msg && performance.now() < noteUntil) msg = note;
   const el = $('status');
   if (el.textContent !== msg) {
     el.textContent = msg;
@@ -654,6 +751,11 @@ declare global {
       /** Render delay, ms, and the shared clock's present time. */
       delay(): number;
       now(): number;
+      world(): string;
+      /** Feed this screen's tilt exactly as the sensor would (gravity across the glass, in g). */
+      tilt(v: { x: number; y: number } | null): void;
+      /** The newest shared state this screen has, as plain JSON. */
+      latest(): unknown;
     };
   }
 }
@@ -681,6 +783,9 @@ window.__tile = {
   status: () => $('status').textContent ?? '',
   delay: () => live?.session.renderDelay ?? 0,
   now: () => live?.view.frame?.now ?? 0,
+  world: () => world.id,
+  tilt: (v) => live?.session.tilt(v),
+  latest: () => JSON.parse(JSON.stringify(live?.view.frame?.latest ?? null)),
 };
 
 // ---------- go ----------

@@ -35,6 +35,12 @@ export interface Table<S = unknown> {
    * this device knows. Use it to hit-test a touch against what the person saw.
    */
   stateAt(time: number): S | null;
+  /**
+   * Which way gravity pulls across a screen, in its own axes (x right, y down),
+   * as fractions of g; null when that screen is not sending tilt (no sensor,
+   * permission refused, asleep, or silent for over a second).
+   */
+  tilt(deviceId: string): Vec | null;
 }
 
 export interface WorldLogic<S> {

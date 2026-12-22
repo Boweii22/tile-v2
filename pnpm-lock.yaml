@@ -225,6 +225,9 @@ importers:
       '@tile/world-pond':
         specifier: workspace:*
         version: link:../../worlds/pond
+      '@tile/world-pour':
+        specifier: workspace:*
+        version: link:../../worlds/pour
       qrcode-generator:
         specifier: ^2.0.4
         version: 2.0.4
@@ -242,6 +245,15 @@ importers:
         version: link:../core
 
   worlds/pond:
+    dependencies:
+      '@tile/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@tile/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
+  worlds/pour:
     dependencies:
       '@tile/core':
         specifier: workspace:*

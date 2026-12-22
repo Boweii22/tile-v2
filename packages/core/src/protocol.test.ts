@@ -68,4 +68,12 @@ describe('message checks', () => {
     expect(r.allow(50)).toBe(false); // 0.5 tokens back
     expect(r.allow(200)).toBe(true); // 2 tokens back
   });
+  it('accepts tilt only as two numbers within ±1 g', () => {
+    expect(parsePeerMsg({ t: 'tilt', x: 0.3, y: -0.2 })).toEqual({ t: 'tilt', x: 0.3, y: -0.2 });
+    expect(parsePeerMsg({ t: 'tilt', x: 2, y: 0 })).toBeNull();
+    expect(parsePeerMsg({ t: 'tilt', x: '0.3', y: 0 })).toBeNull();
+    expect(parsePeerMsg({ t: 'tilt', x: NaN, y: 0 })).toBeNull();
+    expect(parsePeerMsg({ t: 'tilt', x: 0 })).toBeNull();
+    expect(parsePeerMsg({ t: 'tilt', x: 0, y: 0, extra: '<b>' })).toEqual({ t: 'tilt', x: 0, y: 0 });
+  });
 });

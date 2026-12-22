@@ -37,3 +37,7 @@ For each device pair, tick what works and write down what does not.
 | Windows laptop | Chrome / Edge | Automated tests only (Chromium) | |
 | Mac | Safari / Chrome | **Not yet tested** | |
 | Any | Firefox | **Not yet tested** | |
+
+## Pour
+
+Pour has its own checklist: [pour.md](pour.md#real-device-checklist).

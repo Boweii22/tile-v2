@@ -25,12 +25,14 @@ Then use the screen-count pill at the top for: add a screen, **arrange screens**
 - Select a screen to turn it, put it to sleep, cut its network for 2 s, or remove it.
 - The panel shows how closely the screens agree on where the fish is, in millimetres.
 
+**Pour (a second world, not in a picker yet):** open `/?world=pour` to start a Pour room, or `/sim.html?world=pour` in the simulator. Tip a screen (or drag its water) and it pours into the screen beside it. See [docs/pour.md](docs/pour.md).
+
 ## Checks
 
 ```sh
 pnpm typecheck  # TypeScript, strict
 pnpm test       # unit and simulated-room tests (Vitest)
-pnpm test:e2e   # Chromium (Playwright): the simulator, and three browsers in one room via the relay
+pnpm test:e2e   # Chromium (Playwright): the simulator, and up to four browsers in one room via the relay
 ```
 
 Testing on phones and tablets: [docs/real-devices.md](docs/real-devices.md).
@@ -56,6 +58,7 @@ apps/relay        the WebSocket relay (also serves the built app)
 packages/core     protocol, clock, geometry, leader, snapshots, session. No DOM.
 packages/sdk      what world authors import
 worlds/pond       the koi pond
+worlds/pour       Pour: tip one screen's water into the next
 ```
 
 ## Licence

@@ -57,6 +57,10 @@ export type Ctx = CanvasRenderingContext2D;
 export interface World<S> extends WorldLogic<S> {
   id: string;
   title: string;
+  /** Played by tipping screens: the app offers tilt (with a tap and a reason) and falls back to dragging. */
+  tilt?: boolean;
+  /** Left and right arrow keys drag sideways on this screen (a keyboard way to play). */
+  arrowDrag?: boolean;
   /** Draw on one screen. ctx is already moved, rotated and scaled to table mm. */
   draw(ctx: Ctx, state: S, view: View): void;
 }

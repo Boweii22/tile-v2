@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SimRoom } from './harness.ts';
 import type { WorldLogic } from './logic.ts';
+import type { Vec } from './geometry.ts';
 
 /** A dot that wanders using the seeded random, and counts taps. */
 type Dot = { x: number; y: number; a: number; taps: number; seenTaps: string[] };
@@ -118,5 +119,25 @@ describe('after a split', () => {
     let worst = 0;
     room.run(4000, (r) => (worst = Math.max(worst, r.disagreement(dot.probe!))));
     expect(worst).toBeLessThan(2);
+  });
+});
+
+describe('tilt', () => {
+  it('reaches the leader, and goes stale when a screen stops sending it', () => {
+    const seen: (Vec | null)[] = [];
+    const logic: WorldLogic<{ n: number }> = {
+      setup: () => ({ n: 0 }),
+      step: (_s, _dt, table) => void seen.push(table.tilt('d1')),
+      onTouch: () => {},
+    };
+    const room = new SimRoom(logic, { delay: 40, jitter: 5, loss: 0 }, [phone, { ...laptop, joinAt: 300 }]);
+    room.run(2000);
+    room.devices[1]!.session.tilt({ x: 0.4, y: -0.1 });
+    room.run(500);
+    expect(room.devices[0]!.session.isLeader).toBe(true);
+    expect(seen.at(-1)).toEqual({ x: 0.4, y: -0.1 });
+    room.setVisible('d1', false); // locked: stops sending
+    room.run(2000);
+    expect(seen.at(-1)).toBeNull();
   });
 });

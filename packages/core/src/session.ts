@@ -25,6 +25,11 @@ const SNAP_EVERY = 3;
 const SNAP_MS = STEP_MS * SNAP_EVERY;
 const HEARTBEAT_MS = 500;
 const RESEND_MS = 100;
+/** Tilt is sent at most this often, ms, and repeated this often while still. */
+const TILT_MS = 66;
+const TILT_REPEAT_MS = 500;
+/** A screen's tilt counts as off when not heard for this long, ms. */
+export const TILT_STALE_MS = 1200;
 /** Render delay never goes below this, ms. */
 export const BASE_DELAY = 100;
 /** How fast the render delay may change: 0.1 = time runs at 90–110 % speed while it adjusts. */
@@ -130,6 +135,10 @@ export class Session<S> {
   private late: { at: number; v: number }[] = [];
   private lastRender = 0;
   private quietUntil = 0;
+
+  private tilts = new Map<string, { x: number; y: number; at: number }>();
+  private myTilt: { x: number; y: number } | null = null;
+  private tiltSent: { x: number; y: number; at: number } | null = null;
 
   private lastDevSent = -Infinity;
   private devDirty = true;
@@ -249,6 +258,23 @@ export class Session<S> {
     else this.flushInputs(this.localNow(), true);
   }
 
+  /**
+   * This screen's tilt: gravity across the glass in its own axes, fractions of
+   * g (x right, y down). Pass null when tilt is off. Sent at most ~15 times a second.
+   */
+  tilt(v: { x: number; y: number } | null): void {
+    if (!v) {
+      this.myTilt = null;
+      this.tilts.delete(this.id);
+      return;
+    }
+    const x = Math.max(-1, Math.min(1, v.x));
+    const y = Math.max(-1, Math.min(1, v.y));
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    this.myTilt = { x, y };
+    this.tilts.set(this.id, { x, y, at: this.localNow() });
+  }
+
   /** Tell every screen the arrange map is open (or closed) here. */
   hint(arrange: boolean): void {
     this.t.send({ t: 'hint', arrange });
@@ -285,6 +311,7 @@ export class Session<S> {
     this.elect(now, local);
     if (this.leader === this.id && this.visible) this.runLeader(now);
     this.flushInputs(local, this.inputsDirty);
+    this.sendTilt(local);
     this.slewDelay(local);
   }
 
@@ -346,6 +373,7 @@ export class Session<S> {
       if (!next.has(id)) {
         this.members.delete(id);
         this.inbox.delete(id);
+        this.tilts.delete(id);
         this.gone.set(id, this.localNow());
         this.emit({ type: 'left', id });
       }
@@ -433,9 +461,13 @@ export class Session<S> {
       case 'hint':
         this.emit({ type: 'hint', id: from, arrange: m.arrange });
         return;
+      case 'tilt':
+        if (known) this.tilts.set(from, { x: m.x, y: m.y, at: local });
+        return;
       case 'bye':
         this.members.delete(from);
         this.inbox.delete(from);
+        this.tilts.delete(from);
         this.gone.set(from, local);
         this.refreshDevices();
         this.emit({ type: 'left', id: from });
@@ -464,6 +496,18 @@ export class Session<S> {
     // Keep my recent touches a little longer: the drawn state lags the newest.
     const cutoff = this.clock.now() - 3000;
     this.mine = this.mine.filter((it) => it.q > mineAck || it.at > cutoff);
+  }
+
+  private sendTilt(local: number): void {
+    const v = this.myTilt;
+    if (!v || !this.visible) return;
+    this.tilts.set(this.id, { ...v, at: local });
+    const last = this.tiltSent;
+    const since = last ? local - last.at : Infinity;
+    const changed = !last || Math.abs(last.x - v.x) > 0.01 || Math.abs(last.y - v.y) > 0.01;
+    if (since < TILT_MS || (!changed && since < TILT_REPEAT_MS)) return;
+    this.tiltSent = { ...v, at: local };
+    if (this.members.size) this.t.send({ t: 'tilt', x: v.x, y: v.y });
   }
 
   private flushInputs(local: number, now: boolean): void {
@@ -503,6 +547,8 @@ export class Session<S> {
   private table(get: () => { state: S | null; rng: number; t: number }, setRng: (r: number) => void): Table<S> {
     const devices = this.devicesCache;
     const buffer = this.buffer;
+    const tilts = this.tilts;
+    const localNow = this.localNow;
     return {
       devices,
       get time() {
@@ -518,6 +564,10 @@ export class Session<S> {
       },
       stateAt(time: number) {
         return buffer.sample(time * 1000)?.state ?? null;
+      },
+      tilt(id: string) {
+        const v = tilts.get(id);
+        return v && localNow() - v.at < TILT_STALE_MS ? { x: v.x, y: v.y } : null;
       },
     };
   }

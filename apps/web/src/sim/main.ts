@@ -20,8 +20,7 @@ import {
   type Rotation,
   type Vec,
 } from '@tile/core';
-import pond from '@tile/world-pond';
-import type { World } from '@tile/sdk';
+import { requestedWorld, WORLDS } from '../worlds.ts';
 import { t } from '../i18n/index.ts';
 import { ScreenView } from '../runtime/screen.ts';
 
@@ -49,16 +48,34 @@ interface VDev {
   state: HTMLSpanElement;
   dim: HTMLDivElement;
   asleep: boolean;
+  /** Pretend tilt sensor, degrees (right edge down is positive), or null for none. */
+  tilt: number | null;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const tableEl = $<HTMLDivElement>('table');
-const world = pond as World<unknown>;
+const worldId = requestedWorld();
+const world = WORLDS[worldId]!.world;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 document.title = `${t('sim.title')} · ${BRAND.name}`;
 $('title').textContent = `${BRAND.name} ${t('sim.title').toLowerCase()}`;
-$('lede').textContent = t('sim.lede');
+$('lede').textContent = t(world.tilt ? 'sim.lede.pour' : 'sim.lede');
+$('world-label').textContent = t('sim.world');
+const worldSel = $<HTMLSelectElement>('world');
+for (const id of Object.keys(WORLDS)) {
+  const o = document.createElement('option');
+  o.value = id;
+  o.textContent = t(`sim.world.${id}` as Parameters<typeof t>[0]);
+  o.selected = id === worldId;
+  worldSel.append(o);
+}
+worldSel.addEventListener('change', () => {
+  // A room runs one world: switching starts a new simulated room.
+  const u = new URL(location.href);
+  u.searchParams.set('world', worldSel.value);
+  location.href = u.toString();
+});
 $('clock-note').textContent = t('sim.clockNote');
 $('kind-label').textContent = t('sim.add');
 $('add').textContent = t('sim.add');
@@ -192,6 +209,7 @@ function addDevice(kind: Kind, x: number, y: number, rotation: Rotation = 0, clo
     state,
     dim,
     asleep: false,
+    tilt: null,
   };
   tag.append(num, state);
   el.append(frame, tag);
@@ -299,6 +317,31 @@ function showSelected(): void {
     button(t('sim.drop'), () => relay.setOffline(v.id, 2000)),
     button(t('sim.remove'), () => remove(v)),
   );
+  if (world.tilt) selTools.append(tiltSlider(v));
+}
+
+function tiltSlider(v: VDev): HTMLElement {
+  const wrap = document.createElement('label');
+  wrap.className = 'slider';
+  const name = document.createElement('span');
+  name.textContent = t('sim.tilt');
+  const out = document.createElement('output');
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.min = '-40';
+  input.max = '40';
+  input.step = '1';
+  input.value = String(v.tilt ?? 0);
+  input.setAttribute('aria-label', t('sim.tilt'));
+  const show = () => (out.textContent = v.tilt === null ? t('sim.tiltOff') : t('sim.deg', { n: v.tilt }));
+  input.addEventListener('input', () => {
+    v.tilt = Number(input.value);
+    show();
+  });
+  input.addEventListener('pointerdown', (e) => e.stopPropagation());
+  show();
+  wrap.append(name, out, input);
+  return wrap;
 }
 
 function keyMove(v: VDev, e: KeyboardEvent): void {
@@ -460,6 +503,7 @@ function loop(now: number): void {
   const dpr = Math.min(2, devicePixelRatio || 1);
   for (const v of devs) {
     if (v.asleep) continue;
+    if (v.tilt !== null) v.session.tilt({ x: Math.sin((v.tilt * Math.PI) / 180), y: 0 });
     const spec = KINDS[v.kind];
     v.view.render(spec.width * k, spec.height * k, dpr, now);
   }
@@ -498,6 +542,8 @@ declare global {
       footprints(): { id: string; x: number; y: number; w: number; h: number }[];
       state(i: number): unknown;
       toPage(p: Vec): Vec;
+      tilt(i: number, deg: number | null): void;
+      select(i: number): void;
     };
   }
 }
@@ -532,6 +578,13 @@ window.__sim = {
   },
   footprints: () => devs.map((v) => ({ id: v.id, ...footprint(deviceOf(v)) })),
   state: (i) => JSON.parse(JSON.stringify(devs[i]?.view.frame?.state ?? null)),
+  tilt: (i, deg) => {
+    const v = devs[i];
+    if (!v) return;
+    v.tilt = deg;
+    if (deg === null) v.session.tilt(null);
+  },
+  select: (i) => select(devs[i] ?? null),
   toPage: (p) => {
     const r = tableEl.getBoundingClientRect();
     return { x: r.left + origin.x + p.x * k, y: r.top + origin.y + p.y * k };

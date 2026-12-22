@@ -78,8 +78,19 @@ export interface HintMsg {
   arrange: boolean;
 }
 
+/**
+ * Which way gravity pulls across this screen, as fractions of g in the
+ * screen's own axes (x right, y down). Sent while tilt is on; the newest wins,
+ * so a lost one is simply replaced by the next.
+ */
+export interface TiltMsg {
+  t: 'tilt';
+  x: number;
+  y: number;
+}
+
 /** Messages between devices (relayed or peer to peer). */
-export type PeerMsg = DevMsg | SnapMsg | InputMsg | PlaceMsg | ByeMsg | HintMsg;
+export type PeerMsg = DevMsg | SnapMsg | InputMsg | PlaceMsg | ByeMsg | HintMsg | TiltMsg;
 
 /** Clock ping, device → relay. */
 export interface PingMsg {
@@ -194,6 +205,8 @@ export function parsePeerMsg(v: unknown): PeerMsg | null {
       return { t: 'bye' };
     case 'hint':
       return typeof v.arrange === 'boolean' ? { t: 'hint', arrange: v.arrange } : null;
+    case 'tilt':
+      return num(v.x, -1, 1) && num(v.y, -1, 1) ? { t: 'tilt', x: v.x, y: v.y } : null;
     default:
       return null;
   }
