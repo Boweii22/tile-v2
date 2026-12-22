@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffd23f">
+<meta name="referrer" content="no-referrer">
+<title>Tile</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd23f'/%3E%3Crect x='5' y='8' width='10' height='16' rx='2' fill='%2310201f'/%3E%3Crect x='17' y='10' width='11' height='12' rx='2' fill='%2310201f'/%3E%3Cpath d='M8 17q6-6 14-1' stroke='%23e8391a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script type="module" src="/src/app/main.ts"></script>
+</head>
+<body>
+<main id="start" hidden>
+  <div class="start-in">
+    <h1 id="s-title"></h1>
+    <p id="s-lede"></p>
+    <button id="s-join" type="button"></button>
+    <form id="s-form" novalidate>
+      <label for="s-code" id="s-code-label"></label>
+      <div class="code-row">
+        <input id="s-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" inputmode="text">
+        <button class="lt" type="submit" id="s-code-go"></button>
+      </div>
+      <p id="s-code-msg" class="msg" role="alert"></p>
+    </form>
+    <p class="small" id="s-privacy"></p>
+    <p class="small"><a href="/sim.html" id="s-sim"></a></p>
+  </div>
+</main>
+
+<div id="live" hidden>
+  <canvas id="sea"></canvas>
+  <div id="num" aria-hidden="true" hidden></div>
+  <div id="bar">
+    <button id="pill" type="button" aria-expanded="false" aria-controls="menu"></button>
+    <p id="status" role="status"></p>
+  </div>
+  <section id="card" class="sheet" aria-labelledby="card-title" hidden>
+    <h2 id="card-title"></h2>
+    <p id="card-body"></p>
+    <div class="card-row">
+      <div id="qr"></div>
+      <div>
+        <p id="card-type"></p>
+        <p id="code" class="code"></p>
+      </div>
+    </div>
+  </section>
+  <section id="menu" class="sheet" aria-label="Menu" hidden>
+    <div class="menu-list">
+      <button id="m-add" class="lt" type="button"></button>
+      <button id="m-arrange" class="lt" type="button"></button>
+      <button id="m-size" class="lt" type="button"></button>
+      <button id="m-full" class="lt" type="button"></button>
+      <button id="m-leave" class="lt" type="button"></button>
+    </div>
+    <p id="m-insecure" class="small" hidden></p>
+    <button id="m-close" type="button"></button>
+  </section>
+  <section id="map" class="sheet" aria-labelledby="map-title" hidden>
+    <h2 id="map-title"></h2>
+    <p id="map-body"></p>
+    <div id="plan"></div>
+    <div class="row">
+      <button id="map-turn" class="lt" type="button"></button>
+      <button id="map-done" type="button"></button>
+    </div>
+  </section>
+  <section id="size" aria-labelledby="size-title" hidden>
+    <div id="outline"><div id="handle" aria-hidden="true"></div></div>
+    <div class="sheet size-sheet">
+      <h2 id="size-title"></h2>
+      <p id="size-body"></p>
+      <label class="slider"><span id="size-slider-label"></span><input id="size-range" type="range" min="2" max="14" step="0.01"></label>
+      <div class="row">
+        <button id="size-cancel" class="lt" type="button"></button>
+        <button id="size-done" type="button"></button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="announce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

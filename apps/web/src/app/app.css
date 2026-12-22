@@ -1,0 +1,66 @@
+/* ---------- start ---------- */
+#start { min-height: 100svh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) max(5vw, 18px) 32px; }
+.start-in { max-width: 640px; display: grid; gap: 22px; }
+.start-in h1 { font-size: clamp(40px, 7vw, 60px); }
+.start-in > button { justify-self: start; }
+#s-form { display: grid; gap: 8px; }
+#s-form label { font-weight: 700; }
+.code-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.code-row input {
+  font: 700 22px/1 Gabarito, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  min-height: 52px; width: 9.5em; border: 3px solid var(--ink); border-radius: 26px; padding: 0 18px; background: #fff; color: var(--ink);
+}
+.code-row input:focus-visible { outline: 4px solid var(--koi); outline-offset: 3px; }
+.msg:empty { display: none; }
+.msg { font-weight: 700; }
+.small { font-size: 15px; line-height: 1.4; }
+a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
+a:focus-visible { outline: 4px solid var(--koi); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- live ---------- */
+#live { position: fixed; inset: 0; background: var(--deep); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#bar {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; transition: opacity .4s;
+}
+#bar > * { pointer-events: auto; }
+#bar.quiet { opacity: 0; }
+#bar.quiet #pill { pointer-events: none; }
+#bar:focus-within { opacity: 1; }
+#pill { min-height: 46px; padding: 0 18px; font-size: 16px; }
+#status { background: #fff; color: var(--ink); border-radius: 23px; padding: 11px 18px; font-weight: 700; font-size: 16px; line-height: 24px; max-width: 34em; }
+#status:empty { display: none; }
+
+.sheet {
+  position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(460px, calc(100% - 24px)); max-height: calc(100% - 90px); overflow: auto;
+  background: #fff; color: var(--ink); border-radius: 24px; padding: 20px 22px; display: grid; gap: 10px;
+  box-shadow: 6px 9px 0 rgba(3, 45, 44, .45);
+}
+.sheet h2 { font-size: 26px; }
+.sheet p { line-height: 1.4; }
+#card { background: var(--table); }
+.card-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+#qr svg { display: block; width: 156px; height: 156px; border-radius: 12px; }
+.code { font-weight: 900; font-size: 40px; letter-spacing: .08em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.menu-list { display: grid; gap: 8px; }
+.menu-list button { border: 3px solid var(--ink); text-align: left; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+#num { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; font-size: min(52vw, 52vh); line-height: 1; color: #fff; pointer-events: none; text-shadow: 0 .04em 0 rgba(3, 45, 44, .5); }
+
+#plan { position: relative; height: min(240px, 34vh); border-radius: 14px; background: var(--table); overflow: hidden; touch-action: none; }
+#plan button {
+  position: absolute; min-height: 0; padding: 0; border-radius: 8px; font-size: 22px; font-weight: 900;
+  display: grid; place-items: center; cursor: grab; touch-action: none; transform-origin: center;
+}
+#plan button.me { background: var(--koi); }
+#plan button.sel { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); }
+
+#size { position: absolute; inset: 0; background: var(--table); }
+#outline { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); border: 4px dashed var(--ink); border-radius: 3.2mm; }
+#handle { position: absolute; right: -26px; bottom: -26px; width: 52px; height: 52px; border-radius: 26px; background: var(--koi); cursor: nwse-resize; touch-action: none; }
+.size-sheet { top: auto; }
+.slider { display: grid; gap: 2px; font-weight: 700; }
+.slider input { width: 100%; height: 44px; accent-color: var(--koi); margin: 0; }

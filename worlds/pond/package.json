@@ -1,0 +1,14 @@
+{
+  "name": "@tile/world-pond",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@tile/sdk": "workspace:*",
+    "@tile/core": "workspace:*"
+  }
+}

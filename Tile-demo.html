@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tile</title>
+<meta name="claude:search" content="Tile joins phones, tablets and laptops into one big touch screen. A koi pond swims across four devices on a yellow table; you can drag the devices, tap to feed the fish, or join with real screens and arrange them. A working concept demo for an open-source multi-device canvas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--table:#ffd23f;--ink:#10201f;--water:#0b6a68;--deep:#06413f;--koi:#e8391a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--table);color:var(--ink);font:500 17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:900;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+button{font:700 18px/1.1 Gabarito,"Trebuchet MS",sans-serif;min-height:52px;padding:0 24px;border:0;border-radius:26px;background:var(--ink);color:#fff;cursor:pointer}
+button.lt{background:#fff;color:var(--ink)}
+button:focus-visible{outline:4px solid var(--koi);outline-offset:3px}
+.in{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="home">
+<style>
+#top{display:flex;flex-wrap:wrap;gap:18px 48px;align-items:flex-end;justify-content:space-between;padding-top:26px}
+#top h1{flex:1 1 420px;max-width:660px;font-size:clamp(36px,5.2vw,60px)}
+#top>div{display:flex;flex-wrap:wrap;gap:10px}
+#table{display:block;width:100%;height:clamp(500px,68svh,700px);touch-action:none;cursor:grab;margin-top:10px}
+#hint{padding-block:4px 30px;font-size:17px;max-width:720px}
+</style>
+<div class="in" id="top"><h1>Push your screens together. They become one.</h1><div><button id="join">Join with this screen</button><button id="pause" class="lt" aria-pressed="false">Pause</button></div></div>
+<canvas id="table" role="img" aria-label="Four devices on a table with one koi pond showing through all of them. The fish swim from screen to screen."></canvas>
+<div class="in"><p id="hint">Tap a screen to drop food. Drag a screen to move it, and the pond stays put. Drag a lily pad off one edge and it lands on the next screen.</p></div>
+<style>
+#how{background:var(--water);color:#fff;padding-block:clamp(40px,6vw,76px)}
+#how h2{font-size:clamp(30px,4vw,46px);max-width:640px}
+#how ol{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:32px}
+#how svg{display:block;width:100%;height:170px}
+#how h3{font-size:23px;line-height:1.15;margin-top:14px}
+#how p{margin-top:6px;max-width:34ch}
+</style>
+<section id="how"><div class="in"><h2>Three steps, and nothing to install</h2><ol>
+<li><svg aria-hidden="true" viewBox="0 0 270 170" preserveAspectRatio="xMinYMid meet"><rect x="10" y="20" width="72" height="136" rx="13" fill="#10201f"/><rect x="17" y="30" width="58" height="116" rx="6" fill="#ffd23f"/><rect x="108" y="44" width="150" height="100" rx="11" fill="#10201f"/><rect x="116" y="52" width="134" height="84" rx="4" fill="#ffd23f"/><g fill="none" stroke="#10201f" stroke-width="7" stroke-linecap="round"><path d="M41 82l-7 7a10 10 0 0 0 14 14l7-7M51 94l7-7a10 10 0 0 0-14-14l-7 7"/><path d="M178 88l-7 7a10 10 0 0 0 14 14l7-7M188 100l7-7a10 10 0 0 0-14-14l-7 7"/></g></svg><h3>Open one link on each device</h3><p>Any phone, tablet or laptop with a browser.</p></li>
+<li><svg aria-hidden="true" viewBox="0 0 270 170" preserveAspectRatio="xMinYMid meet"><rect x="10" y="20" width="72" height="136" rx="13" fill="#10201f"/><rect x="17" y="30" width="58" height="116" rx="6" fill="#ffd23f"/><rect x="88" y="44" width="150" height="100" rx="11" fill="#10201f"/><rect x="96" y="52" width="134" height="84" rx="4" fill="#ffd23f"/><path d="M256 94h-34m12-13l-13 13 13 13" fill="none" stroke="#e8391a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Put them side by side</h3><p>Then drag the little map until it matches your table.</p></li>
+<li><svg aria-hidden="true" viewBox="0 0 270 170" preserveAspectRatio="xMinYMid meet"><defs><clipPath id="c"><rect x="17" y="30" width="58" height="116" rx="6"/><rect x="96" y="52" width="134" height="84" rx="4"/></clipPath></defs><rect x="10" y="20" width="72" height="136" rx="13" fill="#10201f"/><rect x="88" y="44" width="150" height="100" rx="11" fill="#10201f"/><g clip-path="url(#c)"><rect width="270" height="170" fill="#ffd23f"/><path d="M34 96L12 70q34 4 46 16q44-26 92-10q26 9 34 20q-10 14-38 20q-46 8-86-12q-16 14-46 16z" fill="#fff"/><path d="M92 78q22-8 40-5l-6 42q-18 0-34-7zM150 76q26 9 34 20q-4 6-14 11q-22-10-20-31z" fill="#e8391a"/></g></svg><h3>Use them as one screen</h3><p>Touch and drag straight across the gaps.</p></li>
+</ol></div></section>
+<style>
+#uses{background:#fff;padding-block:clamp(40px,6vw,76px)}
+#uses h2{font-size:clamp(30px,4vw,46px);max-width:640px}
+#uses ul{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+#uses li{border-radius:24px;padding:22px 24px 24px;color:#fff}
+#uses svg{display:block;width:100%;height:190px}
+#uses h3{font-size:24px;line-height:1.15;margin-top:16px}
+footer{background:var(--ink);color:#fff;padding-block:34px}
+footer p{max-width:70ch}
+</style>
+<section id="uses"><div class="in"><h2>The pond is only the first thing it can do</h2><ul>
+<li style="background:#e8391a"><svg aria-hidden="true" viewBox="0 0 300 190"><g fill="#10201f"><rect x="14" y="26" width="80" height="140" rx="13"/><rect x="100" y="46" width="186" height="114" rx="12"/></g><g fill="#fff"><rect x="22" y="36" width="64" height="120" rx="6"/><rect x="108" y="54" width="170" height="98" rx="4"/></g><path d="M34 124C60 40 74 100 86 92M108 82c30-24 40 56 70 32s40-60 84-26" fill="none" stroke="#0b6a68" stroke-width="9" stroke-linecap="round"/></svg><h3>One giant whiteboard</h3><p>Everyone draws from their own phone, on the same drawing.</p></li>
+<li style="background:#0b6a68"><svg aria-hidden="true" viewBox="0 0 300 190"><defs><clipPath id="v"><rect x="42" y="18" width="104" height="70" rx="4"/><rect x="156" y="18" width="104" height="70" rx="4"/><rect x="42" y="100" width="104" height="70" rx="4"/><rect x="156" y="100" width="104" height="70" rx="4"/></clipPath></defs><g fill="#10201f"><rect x="36" y="12" width="116" height="82" rx="9"/><rect x="150" y="12" width="116" height="82" rx="9"/><rect x="36" y="94" width="116" height="82" rx="9"/><rect x="150" y="94" width="116" height="82" rx="9"/></g><g clip-path="url(#v)"><rect width="300" height="190" fill="#ffb199"/><circle cx="196" cy="74" r="38" fill="#ffd23f"/><path d="M0 142L96 58l60 60 40-32 104 70v40H0z" fill="#8c2f4b"/></g></svg><h3>A video wall from old phones</h3><p>Play one film across every screen in the drawer.</p></li>
+<li style="background:#5b3a8c"><svg aria-hidden="true" viewBox="0 0 300 190"><g fill="#10201f"><rect x="78" y="34" width="144" height="122" rx="12"/><rect x="8" y="42" width="60" height="106" rx="11"/><rect x="232" y="42" width="60" height="106" rx="11"/></g><rect x="86" y="42" width="128" height="106" rx="5" fill="#3f9d63"/><rect x="14" y="51" width="48" height="88" rx="5" fill="#fff"/><rect x="238" y="51" width="48" height="88" rx="5" fill="#fff"/><g fill="#fff"><rect x="104" y="66" width="38" height="56" rx="5" transform="rotate(-8 123 94)"/><rect x="156" y="66" width="38" height="56" rx="5" transform="rotate(7 175 94)"/></g><g fill="#e8391a"><path d="M38 78l13 17-13 17-13-17zM123 82l8 12-8 12-8-12z"/></g><path d="M262 78q16 14 14 22t-12 4l4 12h-12l4-12q-10 4-12-4t14-22z" fill="#10201f"/></svg><h3>A game table</h3><p>Cards in the middle, your secret hand on your own phone.</p></li>
+</ul></div></section>
+<footer><div class="in"><p><strong>Tile is a concept demo.</strong> The pond, dragging and joined screens work here. The whiteboard, video wall and game table are ideas for contributors to build.</p></div></footer>
+</main>
+
+<style>
+#live{position:fixed;inset:0;background:var(--deep);z-index:5;touch-action:none;overflow:hidden}
+#sea{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#bar{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#bar>*{pointer-events:auto}#bar button{min-height:46px;padding:0 18px;font-size:16px}
+#count{background:var(--ink);color:#fff;border-radius:23px;padding:11px 18px;font-weight:700;font-size:16px;line-height:24px;margin-right:auto}
+#card{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:var(--table);border-radius:24px;padding:20px 22px;max-height:calc(100% - 90px);overflow:auto}
+#card h2{font-size:26px}#card p{margin-top:8px;line-height:1.4}
+#qr svg{display:block;width:150px;height:150px;margin-top:14px;background:#fff;border-radius:12px}
+#num{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:min(52vw,52vh);line-height:1;color:#fff;pointer-events:none}
+#map{position:absolute;left:12px;right:12px;bottom:12px;max-width:620px;margin:auto;background:#fff;border-radius:24px;padding:18px 20px}
+#map h2{font-size:23px}#map p{margin-top:4px;font-size:16px;line-height:1.35}
+#plan{position:relative;height:min(230px,34vh);margin:12px 0;border-radius:14px;background:var(--table);overflow:hidden;touch-action:none}
+#plan button{position:absolute;min-height:0;padding:0;border-radius:8px;font-size:22px;touch-action:none;cursor:grab;display:grid;place-items:center}
+#plan .me{background:var(--koi)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="live" hidden>
+<canvas id="sea" aria-label="The shared pond. Tap to drop food."></canvas>
+<div id="num" aria-hidden="true" hidden></div>
+<div id="bar"><div id="count" role="status">1 screen</div><button id="arr" class="lt">Arrange</button><button id="leave" class="lt">Leave</button></div>
+<div id="card"><h2>Now add a second screen</h2><p id="cardt">Open this same page on another phone, tablet or laptop, and press “Join with this screen” there too. Use the same Claude account.</p><div id="qr"><svg role="img" aria-label="Scan to open this page on a phone" viewBox="0 0 39 39" shape-rendering="crispEdges"><path d="M3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM32 3h1v1h-1zM33 3h1v1h-1zM34 3h1v1h-1zM35 3h1v1h-1zM3 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM35 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM29 5h1v1h-1zM31 5h1v1h-1zM32 5h1v1h-1zM33 5h1v1h-1zM35 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM29 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM33 6h1v1h-1zM35 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM32 7h1v1h-1zM33 7h1v1h-1zM35 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM29 8h1v1h-1zM35 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM34 9h1v1h-1zM35 9h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM33 11h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM29 14h1v1h-1zM31 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM34 14h1v1h-1zM35 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h1v1h-1zM34 15h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM29 16h1v1h-1zM34 16h1v1h-1zM35 16h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM29 17h1v1h-1zM33 17h1v1h-1zM34 17h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM16 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM25 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM35 19h1v1h-1zM4 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM34 20h1v1h-1zM35 20h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM33 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM3 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM17 23h1v1h-1zM19 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM10 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM18 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM30 24h1v1h-1zM35 24h1v1h-1zM3 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM24 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM34 25h1v1h-1zM3 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM3 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM32 27h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1zM31 28h1v1h-1zM33 28h1v1h-1zM34 28h1v1h-1zM35 28h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM26 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM33 29h1v1h-1zM34 29h1v1h-1zM3 30h1v1h-1zM9 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM3 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM7 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM18 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1zM32 31h1v1h-1zM35 31h1v1h-1zM3 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM9 32h1v1h-1zM11 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM19 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM31 32h1v1h-1zM33 32h1v1h-1zM34 32h1v1h-1zM35 32h1v1h-1zM3 33h1v1h-1zM5 33h1v1h-1zM6 33h1v1h-1zM7 33h1v1h-1zM9 33h1v1h-1zM11 33h1v1h-1zM13 33h1v1h-1zM20 33h1v1h-1zM21 33h1v1h-1zM24 33h1v1h-1zM26 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM3 34h1v1h-1zM9 34h1v1h-1zM13 34h1v1h-1zM14 34h1v1h-1zM15 34h1v1h-1zM19 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM3 35h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM6 35h1v1h-1zM7 35h1v1h-1zM8 35h1v1h-1zM9 35h1v1h-1zM11 35h1v1h-1zM12 35h1v1h-1zM19 35h1v1h-1zM20 35h1v1h-1zM22 35h1v1h-1zM26 35h1v1h-1zM27 35h1v1h-1zM28 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM34 35h1v1h-1z" fill="#10201f"/></svg></div></div>
+<div id="map" hidden><h2>Match this to your table</h2><p>Drag the numbers to sit like your real screens. This one is red.</p><div id="plan"></div><button id="done">Done</button></div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i),T=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ok=(...v)=>v.every(n=>Number.isFinite(n)&&Math.abs(n)<1e5);
+const cv={demo:$('table'),live:$('sea')},cx={demo:cv.demo.getContext('2d'),live:cv.live.getContext('2d')};
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+let mode='demo',paused=still.matches,seen=true,W=0,H=0,S=1,devs=[],fish,trail=[],rip=[],food=[],pads=[],aim=null,at=0,clock=0,last=0;
+
+// ---------- world ----------
+function seed(x,y,a=0){fish={x,y,a};trail=[];for(let i=0;i<300;i++)trail.push({x:x-Math.cos(a)*i*3*S,y:y-Math.sin(a)*i*3*S})}
+function pick(){const o=devs.filter((d,i)=>devs.length<2||i!==at),d=o[Math.floor(Math.random()*o.length)]||devs[0];if(!d)return;at=devs.indexOf(d);aim={x:d.x+rnd(-.28,.28)*d.w,y:d.y+rnd(-.28,.28)*d.h}}
+function swim(dt){
+  if(food.length)aim={...food[0],eat:1};else if(!aim||aim.eat)pick();
+  if(!aim)return;
+  const dx=aim.x-fish.x,dy=aim.y-fish.y,far=Math.hypot(dx,dy);
+  if(far<(aim.eat?46:105)*S){if(aim.eat){splash(food[0].x,food[0].y,.4);food.shift();aim=null}else pick();return}
+  let t=Math.atan2(dy,dx)-fish.a;t=Math.atan2(Math.sin(t),Math.cos(t));
+  fish.a+=cl(t,-1.9*dt,1.9*dt)*(aim.eat?1.7:1);
+  const v=speed()*(aim.eat?1.25:1);fish.x+=Math.cos(fish.a)*v*dt;fish.y+=Math.sin(fish.a)*v*dt;
+}
+const speed=()=>165*S;
+function mark(){const p=trail[0],d=Math.hypot(fish.x-p.x,fish.y-p.y);if(d>500*S)seed(fish.x,fish.y,fish.a);else if(d>2.5*S){trail.unshift({x:fish.x,y:fish.y});trail.length=Math.min(trail.length,420)}}
+function splash(x,y,k=1){rip.push({x,y,k,t:0});if(rip.length>14)rip.shift()}
+function along(ds){const o=[];let p={x:fish.x,y:fish.y},c=0,i=0;for(const d of ds){while(i<trail.length-1){const q=trail[i],l=Math.hypot(q.x-p.x,q.y-p.y);if(c+l>=d)break;c+=l;p=q;i++}const q=trail[i],l=Math.hypot(q.x-p.x,q.y-p.y)||1,k=cl((d-c)/l,0,1);o.push({x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k})}return o}
+const WID=[.05,.62,.9,1,1,.96,.86,.72,.56,.4,.27,.19];
+function koi(lag,len,side,col,spots){
+  const n=WID.length,step=len/(n-1),P=along(WID.map((_,i)=>lag+i*step)),f=[],w=len*.125;
+  P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],an=Math.atan2(a.y-b.y,a.x-b.x),wig=Math.sin(clock*7-i*.55+lag)*len*.0042*i+side*S,nx=-Math.sin(an),ny=Math.cos(an);f.push({x:p.x+nx*wig,y:p.y+ny*wig,nx,ny,an})});
+  const hull=(a,b,l,r)=>{const z=new Path2D(),L=[],R=[];for(let i=a;i<=b;i++){const e=(b-a<n-1&&(i===a||i===b))?.55:1,q=f[i];L.push([q.x+q.nx*w*WID[i]*l*e,q.y+q.ny*w*WID[i]*l*e]);R.unshift([q.x-q.nx*w*WID[i]*r*e,q.y-q.ny*w*WID[i]*r*e])}const A=[...L,...R];z.moveTo((A[0][0]+A.at(-1)[0])/2,(A[0][1]+A.at(-1)[1])/2);A.forEach((q,i)=>{const m=A[(i+1)%A.length];z.quadraticCurveTo(q[0],q[1],(q[0]+m[0])/2,(q[1]+m[1])/2)});z.closePath();return z};
+  const loc=(q,x,y)=>[q.x+Math.cos(q.an)*x+q.nx*y,q.y+Math.sin(q.an)*x+q.ny*y],fin=new Path2D(),flap=Math.sin(clock*3+lag)*.05;
+  for(const s of[1,-1]){const q=f[3];fin.moveTo(...loc(q,len*.05,s*w*.8));fin.quadraticCurveTo(...loc(q,-len*.02,s*len*(.27+flap)),...loc(q,-len*.15,s*len*(.23+flap)));fin.quadraticCurveTo(...loc(q,-len*.1,s*len*.12),...loc(q,-len*.06,s*w*.75));fin.closePath()}
+  const t=f[n-1],sw=Math.sin(clock*7-6+lag)*len*.05,tail=new Path2D();tail.moveTo(...loc(t,len*.03,0));tail.quadraticCurveTo(...loc(t,-len*.1,len*.05+sw),...loc(t,-len*.27,len*.12+sw));tail.quadraticCurveTo(...loc(t,-len*.17,sw),...loc(t,-len*.25,-len*.1+sw));tail.quadraticCurveTo(...loc(t,-len*.1,-len*.05+sw),...loc(t,len*.03,0));
+  const h=f[1];return{body:hull(0,n-1,1,1),spot:spots.map(q=>hull(...q)),fin,tail,col,eye:[1,-1].map(s=>loc(h,-len*.005,s*w*.42)),e:len*.013,len}
+}
+const school=()=>[koi(330*S,70*S,46,'#ff8a3c',[]),koi(270*S,78*S,-52,'#fff6ea',[[2,5,1,.2]]),koi(210*S,64*S,40,'#e8391a',[]),koi(0,190*S,0,'#fffaf0',[[1,3,1,.75],[4,7,.95,.35],[8,10,.6,1]])];
+
+// ---------- drawing ----------
+function pond(c,r,shoal){ // r = visible world rect
+  c.fillStyle='#0b6a68';c.fillRect(r.x,r.y,r.w,r.h);
+  const g=150*S;c.lineWidth=5*S;c.strokeStyle='rgba(150,236,214,.13)';
+  for(let i=Math.floor(r.x/g)-1;i<=(r.x+r.w)/g+1;i++)for(let j=Math.floor(r.y/g)-1;j<=(r.y+r.h)/g+1;j++){const s=i*12.9+j*78.2,X=(i+.5)*g,Y=(j+.5)*g;const Q=[];for(let k=0;k<10;k++){const a=k/10*T,R=g*(.52+.12*Math.sin(a*3+s+clock*.8)+.08*Math.sin(a*2-clock*.6+s*2)),x=X+Math.cos(a)*R,y=Y+Math.sin(a)*R;Q.push([x,y])}c.beginPath();c.moveTo((Q[9][0]+Q[0][0])/2,(Q[9][1]+Q[0][1])/2);for(let k=0;k<10;k++){const u=Q[k],v=Q[(k+1)%10];c.quadraticCurveTo(u[0],u[1],(u[0]+v[0])/2,(u[1]+v[1])/2)}c.stroke()}
+  for(const f of shoal){c.save();c.translate(10*S+f.len*.05,14*S+f.len*.07);c.fillStyle='rgba(3,45,44,.42)';c.fill(f.body);c.fill(f.tail);c.fill(f.fin);c.restore()}
+  for(const f of shoal){c.globalAlpha=.78;c.fillStyle=f.col;c.fill(f.fin);c.fill(f.tail);c.globalAlpha=1;c.fill(f.body);c.fillStyle='#e8391a';f.spot.forEach(p=>c.fill(p));c.fillStyle='#10201f';for(const e of f.eye){c.beginPath();c.arc(e[0],e[1],f.e,0,T);c.fill()}}
+  for(const f of food){c.fillStyle='#ffd23f';c.beginPath();c.arc(f.x,f.y,6*S,0,T);c.fill()}
+  for(const p of rip){const a=1-p.t/2.4;for(let k=0;k<3;k++){const R=(p.t-k*.16)*330*S*p.k;if(R<=0)continue;c.strokeStyle=`rgba(255,255,255,${.6*a*a*(1-k*.25)})`;c.lineWidth=(4-k)*S;c.beginPath();c.arc(p.x,p.y,R,0,T);c.stroke()}}
+  for(const [i,p] of pads.entries()){const R=p.r*S,a=i*2.1+Math.sin(clock*.5+i)*.08;c.fillStyle='rgba(3,45,44,.4)';c.beginPath();c.arc(p.x+9*S,p.y+12*S,R,0,T);c.fill();
+    c.save();c.translate(p.x,p.y);c.rotate(a);c.fillStyle='#3fae5a';c.beginPath();c.moveTo(R*.12,0);c.arc(0,0,R,.24,T-.24);c.closePath();c.fill();c.strokeStyle='#2b8547';c.lineWidth=2.5*S;for(let k=1;k<9;k++){const b=k/9*T;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(b)*R*.8,Math.sin(b)*R*.8);c.stroke()}
+    if(i===1){for(const [m,col,q] of[[8,'#ff9ab8',.5],[7,'#ffd3df',.33]])for(let k=0;k<m;k++){c.save();c.rotate(k/m*T);c.fillStyle=col;c.beginPath();c.ellipse(R*q*.7,0,R*q*.62,R*q*.3,0,0,T);c.fill();c.restore()}c.fillStyle='#ffd23f';c.beginPath();c.arc(0,0,R*.13,0,T);c.fill()}c.restore()}
+}
+function frame(c,d){const b=d.b,w=d.w+b*2,h=d.h+b*2;c.save();c.translate(d.x,d.y);c.rotate(d.rot);
+  c.fillStyle='rgba(122,84,0,.3)';c.beginPath();c.roundRect(-w/2+b*1.1,-h/2+b*1.7,w,h,d.rad);c.fill();
+  c.fillStyle='#5d6a69';c.beginPath();c.roundRect(-w/2-1.5,-h/2-1.5,w+3,h+3,d.rad+1.5);c.fill();
+  c.fillStyle='#10201f';c.beginPath();c.roundRect(-w/2,-h/2,w,h,d.rad);c.fill();
+  if(d.lap){c.fillStyle='#8a9695';c.beginPath();c.roundRect(-w*.53,h/2-2,w*1.06,b*1.5,b*.7);c.fill();c.fillStyle='#5d6a69';c.fillRect(-w*.08,h/2-2,w*.16,b*.5)}
+  c.beginPath();c.roundRect(-d.w/2,-d.h/2,d.w,d.h,Math.max(3,d.rad-b));c.clip();c.rotate(-d.rot);c.translate(-d.x,-d.y);
+  const m=Math.hypot(d.w,d.h)/2;return{x:d.x-m,y:d.y-m,w:m*2,h:m*2}}
+function size(){const c=cv[mode],r=c.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1);if(!r.width)return;const w=r.width,h=r.height;c.width=w*k;c.height=h*k;cx[mode].setTransform(k,0,0,k,0,0);
+  if(mode==='demo'){if(w!==W||h!==H){W=w;H=h;lay()}}else{W=w;H=h;mine()}}
+function lay(){const wide=W>700,u=wide?Math.min(W/1010,H/520):Math.min(W/390,H/520),ox=(W-(wide?1010:390)*u)/2,oy=(H-520*u)/2;S=u*(wide?.72:.56);
+  const L=wide?[[112,290,122,258,-4],[400,235,410,264,0,1],[748,280,228,318,3],[930,185,116,246,-4]]:[[82,125,108,216,-3],[250,138,184,244,2],[148,378,252,166,0,1],[337,382,84,178,4]];
+  devs=L.map(([x,y,w,h,r,lap])=>({x:ox+x*u,y:oy+y*u,w:(w-16)*u,h:(h-16)*u,b:8*u,rad:(lap?11:18)*u,rot:r*Math.PI/180,lap}));
+  pads=[[0,.12,.34,46],[2,.2,-.3,58],[1,-.3,.26,40]].map(([i,a,b,r])=>{const d=devs[i],x=d.x+a*d.w,y=d.y+b*d.h;return{x,y,tx:x,ty:y,r}});
+  rip=[];food=[];at=1;aim=null;seed(devs[1].x+30*S,devs[1].y,-.25)}
+function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(document.hidden||(mode==='demo'&&!seen)||!fish)return;
+  const run=mode==='live'||!paused;
+  if(run){clock=mode==='live'?Date.now()/1000%10000:clock+dt;if(mode==='live')drive(dt);else swim(dt);mark();for(const p of rip)p.t+=dt;rip=rip.filter(p=>p.t<2.4)}
+  for(const p of pads)if(!p.held){p.x+=(p.tx-p.x)*Math.min(1,dt*5);p.y+=(p.ty-p.y)*Math.min(1,dt*5)}
+  const c=cx[mode],sh=school();
+  if(mode==='demo'){c.clearRect(0,0,W,H);for(const d of devs){const r=frame(c,d);pond(c,r,sh);c.restore()}}
+  else{c.save();c.translate(-me.x,-me.y);pond(c,{x:me.x,y:me.y,w:W,h:H},sh);c.restore()}}
+
+// ---------- touch ----------
+function near(x,y){let b=null,m=1e9;for(const d of devs){const X=cl(x,d.x-d.w*.36,d.x+d.w*.36),Y=cl(y,d.y-d.h*.36,d.y+d.h*.36),q=Math.hypot(X-x,Y-y);if(q<m){m=q;b={x:X,y:Y}}}return b||{x,y}}
+function feed(x,y){splash(x,y);if(food.length<6)food.push({x,y})}
+for(const k of['demo','live']){let g=null;const c=cv[k],pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left+(k==='live'?me.x:0),y:e.clientY-r.top+(k==='live'?me.y:0)}};
+  c.addEventListener('pointerdown',e=>{if(g)return;const p=pos(e),i=pads.findLastIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)<Math.max(26,q.r*S)),d=k==='demo'?devs.findLast(d=>Math.abs(p.x-d.x)<d.w/2+d.b&&Math.abs(p.y-d.y)<d.h/2+d.b):0;
+    if(k==='demo'&&i<0&&!d)return;c.setPointerCapture(e.pointerId);g={i,d,s:p,p,t:e.timeStamp,vx:0,vy:0,m:0,id:e.pointerId};if(i>=0)pads[i].held=1});
+  c.addEventListener('pointermove',e=>{if(!g||g.id!==e.pointerId)return;const p=pos(e),dt=Math.max(8,e.timeStamp-g.t)/1000,dx=p.x-g.p.x,dy=p.y-g.p.y;if(Math.hypot(p.x-g.s.x,p.y-g.s.y)>8)g.m=1;g.vx+=(dx/dt-g.vx)*.4;g.vy+=(dy/dt-g.vy)*.4;g.p=p;g.t=e.timeStamp;
+    if(g.i>=0){const q=pads[g.i];q.x+=dx;q.y+=dy;q.tx=q.x;q.ty=q.y;if(k==='live')say('pad',{i:g.i,x:q.x,y:q.y},1)}else if(g.d&&g.m){g.d.x=cl(g.d.x+dx,g.d.w*.3,W-g.d.w*.3);g.d.y=cl(g.d.y+dy,g.d.h*.3,H-g.d.h*.3)}});
+  const up=e=>{if(!g||g.id!==e.pointerId)return;if(g.i>=0){const q=pads[g.i],t=near(q.x+g.vx*.35,q.y+g.vy*.35);q.held=0;q.tx=t.x;q.ty=t.y;if(k==='live')say('pad',{i:g.i,x:t.x,y:t.y})}else if(!g.m){if(k==='live'){feed(g.p.x,g.p.y);say('ripple',{x:g.p.x,y:g.p.y})}else feed(g.p.x,g.p.y)}g=null};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+
+// ---------- real screens ----------
+let room=null,on=false,joinT=0,me={x:0,y:0},list=[],lead=true,net=null,sent=0,said=0,wired=false,placed=false,numT=0,drag=false;
+const say=(t,d,soft)=>{if(!room||(soft&&performance.now()-said<55))return;if(soft)said=performance.now();const o={};for(const k in d)o[k]=typeof d[k]==='number'?Math.round(d[k]*10)/10:d[k];room.emit(t,o).catch(()=>{})};
+const tell=p=>room&&room.presence(p).catch(()=>{});
+function mine(){if(mode!=='live')return;S=1;if(on)tell({on:1,t:joinT,x:me.x,y:me.y,w:Math.round(W),h:Math.round(H)});sync()}
+function sync(){if(mode!=='live')return;
+  const v=room?room.peers().filter(p=>p.kind==='viewer'&&p.presence.on===1&&!p.sameTab&&ok(p.presence.x,p.presence.y,p.presence.w,p.presence.h,p.presence.t/1e9)):[],self=room&&room.peers().find(p=>p.sameTab);
+  list=[{peer:self?self.peer:'~me',me:1,t:joinT,x:me.x,y:me.y,w:W,h:H},...v.map(p=>({peer:p.peer,t:p.presence.t,x:p.presence.x,y:p.presence.y,w:p.presence.w,h:p.presence.h,f:p.presence.f,p:p.presence.p}))].sort((a,b)=>a.t-b.t||(a.peer<b.peer?-1:1)).slice(0,24);
+  if(!placed&&list.length>1&&list[0].me)placed=true;if(!placed&&list.length>1){const o=list.filter(d=>!d.me);placed=true;const r=o.reduce((a,b)=>a.x+a.w>b.x+b.w?a:b);me={x:Math.round(r.x+r.w+40),y:Math.round(r.y+(r.h-H)/2)};const L=list.find(d=>!d.me);if(Array.isArray(L.p))L.p.forEach((q,i)=>{if(pads[i]&&Array.isArray(q)&&ok(...q))Object.assign(pads[i],{x:q[0],y:q[1],tx:q[0],ty:q[1]})});return mine()}
+  lead=list[0].me===1;devs=list.map(d=>({x:d.x+d.w/2,y:d.y+d.h/2,w:d.w,h:d.h}));
+  const f=list[0].f;if(!lead&&Array.isArray(f)&&f.length===3&&ok(...f)&&(!net||net.f!==f))net={f,t:performance.now()};
+  const n=list.length;$('count').textContent=n===1?'1 screen':n+' screens';$('card').hidden=n>1||!$('map').hidden;$('arr').hidden=n<2;if(!$('map').hidden&&!drag)plan()}
+function drive(dt){if(lead){net=null;swim(dt);if(room&&performance.now()-sent>70){sent=performance.now();tell({f:[Math.round(fish.x),Math.round(fish.y),+fish.a.toFixed(3)],p:pads.map(q=>[Math.round(q.tx),Math.round(q.ty)])})}}
+  else if(net){const a=Math.min(.6,(performance.now()-net.t)/1000+.06),x=net.f[0]+Math.cos(net.f[2])*speed()*a,y=net.f[1]+Math.sin(net.f[2])*speed()*a,d=Math.hypot(x-fish.x,y-fish.y);if(d>400)seed(x,y,net.f[2]);else{const k=Math.min(1,dt*9);fish.x+=(x-fish.x)*k;fish.y+=(y-fish.y)*k;fish.a=net.f[2]}food=[]}}
+function flash(){const i=list.findIndex(d=>d.me);$('num').textContent=i+1;$('num').hidden=false;clearTimeout(numT);numT=setTimeout(()=>{if($('map').hidden)$('num').hidden=true},4000)}
+function plan(){const P=$('plan'),r=P.getBoundingClientRect(),x0=Math.min(...list.map(d=>d.x)),y0=Math.min(...list.map(d=>d.y)),x1=Math.max(...list.map(d=>d.x+d.w)),y1=Math.max(...list.map(d=>d.y+d.h)),k=Math.min(r.width/(x1-x0),r.height/(y1-y0))*.62,ox=r.width/2-(x0+x1)/2*k,oy=r.height/2-(y0+y1)/2*k,foc=document.activeElement?.dataset?.p;P.textContent='';
+  list.forEach((d,i)=>{const b=document.createElement('button');b.dataset.p=d.peer;b.textContent=i+1;b.className=d.me?'me':'';b.setAttribute('aria-label','Screen '+(i+1)+(d.me?', this one':'')+'. Use arrow keys to move');const put=()=>b.style.cssText=`left:${ox+d.x*k}px;top:${oy+d.y*k}px;width:${d.w*k}px;height:${d.h*k}px`;put();
+    const move=(x,y,s)=>{d.x=x;d.y=y;put();if(d.me){me={x:Math.round(x),y:Math.round(y)};tell({x:me.x,y:me.y})}else say('place',{peer:d.peer,x,y},s)};let g=null;
+    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);drag=true;g={x:e.clientX,y:e.clientY,X:d.x,Y:d.y}};
+    b.onpointermove=e=>{if(g)move(g.X+(e.clientX-g.x)/k,g.Y+(e.clientY-g.y)/k,1)};
+    b.onpointerup=b.onpointercancel=()=>{if(!g)return;g=null;drag=false;move(d.x,d.y);setTimeout(()=>{if(!drag)sync()},400)};
+    b.onkeydown=e=>{const m={ArrowLeft:[-40,0],ArrowRight:[40,0],ArrowUp:[0,-40],ArrowDown:[0,40]}[e.key];if(m){e.preventDefault();move(d.x+m[0],d.y+m[1])}};
+    P.append(b);if(foc===d.peer)b.focus()})}
+function wire(){if(wired||!room)return;wired=true;const off=()=>{room=null;$('cardt').textContent=NO;sync()};
+  room.onPeers(sync,off);
+  room.on('ripple',m=>{const d=m.data;if(m.sameTab||!on||!d||!ok(d.x,d.y))return;feed(d.x,d.y)},()=>{});
+  room.on('pad',m=>{const d=m.data;if(m.sameTab||!on||!d||!ok(d.x,d.y)||!pads[d.i]||pads[d.i].held)return;pads[d.i].tx=d.x;pads[d.i].ty=d.y},()=>{});
+  room.on('place',m=>{const d=m.data,s=room&&room.peers().find(p=>p.sameTab);if(!on||!d||!s||d.peer!==s.peer||!ok(d.x,d.y))return;me={x:Math.round(d.x),y:Math.round(d.y)};tell({x:me.x,y:me.y});sync()},()=>{});
+  room.on('ident',m=>{if(on&&!m.sameTab)flash()},()=>{})}
+const NO='This view can’t link to other screens. Open the page in your browser while signed in to Claude, on each device, and join again.';
+let tried=false;const ready=(async()=>{try{room=window.claude?.use?await claude.use('room'):null}catch(e){room=null}tried=true;if(room){wire();if(on)mine()}else $('cardt').textContent=NO})();
+$('join').onclick=()=>{mode='live';on=true;joinT=Date.now();placed=false;net=null;me={x:0,y:0};$('home').hidden=true;$('live').hidden=false;$('num').hidden=true;$('map').hidden=true;try{document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch(e){}
+  size();S=1;pads=[[.24,.72,62],[.78,.3,78],[.7,.84,50]].map(([a,b,r])=>{const x=W*a,y=H*b;return{x,y,tx:x,ty:y,r}});rip=[];food=[];at=-1;aim=null;seed(W*.35,H*.5,-.2);sync();$('leave').focus({preventScroll:true})};
+$('leave').onclick=()=>{on=false;tell({on:0,f:null,p:null});mode='demo';$('live').hidden=true;$('home').hidden=false;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}W=0;size();$('join').focus()};
+$('arr').onclick=()=>{$('map').hidden=false;say('ident',{});$('num').hidden=true;plan()};
+$('done').onclick=()=>{$('map').hidden=true;$('num').hidden=true;sync()};
+$('pause').onclick=()=>{paused=!paused;lab()};const lab=()=>{$('pause').textContent=paused?'Play':'Pause';$('pause').setAttribute('aria-pressed',paused)};
+document.addEventListener('visibilitychange',()=>{if(on){tell(document.hidden?{on:0}:{on:1});if(!document.hidden)sync()}});
+const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(cv.demo);
+const ro=new ResizeObserver(size);ro.observe(cv.demo);ro.observe(cv.live);
+lab();size();requestAnimationFrame(step);
+}
+</script>
+</body>
+</html>

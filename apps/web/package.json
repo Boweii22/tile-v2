@@ -1,0 +1,22 @@
+{
+  "name": "@tile/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --open /sim.html",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/gabarito": "^5.3.1",
+    "@tile/core": "workspace:*",
+    "@tile/sdk": "workspace:*",
+    "@tile/world-pond": "workspace:*",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0"
+  }
+}

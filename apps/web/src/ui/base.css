@@ -1,0 +1,47 @@
+/* Gabarito by Naipe Foundry, SIL Open Font License 1.1, served with the app. */
+@import '@fontsource/gabarito/500.css';
+@import '@fontsource/gabarito/700.css';
+@import '@fontsource/gabarito/900.css';
+
+:root {
+  color-scheme: light;
+  --table: #ffd23f;
+  --ink: #10201f;
+  --water: #0b6a68;
+  --deep: #06413f;
+  --koi: #e8391a;
+  --koi-white: #fffaf0;
+  --lily: #3fae5a;
+  --lotus: #ff9ab8;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body {
+  background: var(--table);
+  color: var(--ink);
+  font: 500 17px/1.5 Gabarito, 'Trebuchet MS', sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-weight: 900; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+button {
+  font: 700 18px/1.1 Gabarito, 'Trebuchet MS', sans-serif;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+button.lt { background: #fff; color: var(--ink); }
+button.sm { min-height: 44px; padding: 0 16px; font-size: 16px; border-radius: 22px; }
+:focus-visible { outline: 4px solid var(--koi); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
