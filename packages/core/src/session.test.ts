@@ -14,6 +14,7 @@ const dot: WorldLogic<Dot> = {
   onTouch(e, s) {
     if (e.kind === 'down') {
       s.taps++;
+      s.a += 1; // a tap turns the dot, so diverged copies really differ
       s.seenTaps.push(e.pointer);
     }
   },
@@ -98,5 +99,24 @@ describe('Session in a simulated room', () => {
     room.run(500);
     expect(room.devices[0]!.session.dropped).toBeGreaterThan(50);
     expect(room.devices[0]!.session.isLeader).toBe(true);
+  });
+});
+
+describe('after a split', () => {
+  it('a screen that was cut off rejoins the leader’s world without flipping between two versions', () => {
+    const room = new SimRoom(dot, { delay: 40, jitter: 5, loss: 0 }, [phone, { ...laptop, joinAt: 300 }]);
+    room.run(3000);
+    // The follower loses the network long enough to start leading its own copy.
+    room.relay.setOffline('d1', 3000);
+    room.run(2000);
+    room.devices[0]!.session.touch('down', 1, 0, 0); // the leader's side changes meanwhile
+    room.run(1000);
+    expect(room.devices[1]!.session.isLeader).toBe(true);
+    room.run(1500); // back online: hears the real leader again
+    expect(room.devices[1]!.frame?.leader).toBe('d0');
+    // From here on the two screens must agree, every frame.
+    let worst = 0;
+    room.run(4000, (r) => (worst = Math.max(worst, r.disagreement(dot.probe!))));
+    expect(worst).toBeLessThan(2);
   });
 });

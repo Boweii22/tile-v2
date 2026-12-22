@@ -55,6 +55,7 @@ export const en = {
   'menu.size': 'Match a bank card',
   'menu.fullscreen': 'Full screen',
   'menu.exitFullscreen': 'Leave full screen',
+  'menu.homeScreen': 'For full screen on iPhone: tap Share, then “Add to Home Screen”, and open it from there.',
   'menu.leave': 'Leave',
   'menu.close': 'Close',
   'menu.insecure': 'This address isn’t secure (https), so this screen may go to sleep. See the README for a local https setup.',

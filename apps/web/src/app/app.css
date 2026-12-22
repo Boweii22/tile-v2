@@ -26,9 +26,9 @@ a:focus-visible { outline: 4px solid var(--koi); outline-offset: 3px; border-rad
 }
 #bar > * { pointer-events: auto; }
 #bar.quiet { opacity: 0; }
-#bar.quiet #pill { pointer-events: none; }
+#bar.quiet button { pointer-events: none; }
 #bar:focus-within { opacity: 1; }
-#pill { min-height: 46px; padding: 0 18px; font-size: 16px; }
+#pill, #full { min-height: 46px; padding: 0 18px; font-size: 16px; }
 #status { background: #fff; color: var(--ink); border-radius: 23px; padding: 11px 18px; font-weight: 700; font-size: 16px; line-height: 24px; max-width: 34em; }
 #status:empty { display: none; }
 

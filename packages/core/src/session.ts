@@ -129,6 +129,7 @@ export class Session<S> {
   private lastSlew = 0;
   private late: { at: number; v: number }[] = [];
   private lastRender = 0;
+  private quietUntil = 0;
 
   private lastDevSent = -Infinity;
   private devDirty = true;
@@ -411,12 +412,15 @@ export class Session<S> {
       }
       case 'snap': {
         if (from !== this.leader) return; // only the leader's word counts
-        const snap: Snap<S> = { t: m.s, state: m.w as S, rng: m.rng, acks: m.acks };
+        const snap: Snap<S> = { t: m.s, state: m.w as S, rng: m.rng, acks: m.acks, src: from };
         this.buffer.push(snap);
+        // After a silence, messages that piled up arrive in a burst. Their
+        // lateness says nothing about the network now, so skip it for a second.
+        if (local - this.lastSnapLocal > SILENCE_MS) this.quietUntil = local + 1000;
         this.lastSnapLocal = local;
         this.delayTarget = m.delay;
         const now = this.clock.now();
-        this.late.push({ at: local, v: now - m.s });
+        if (local >= this.quietUntil) this.late.push({ at: local, v: now - m.s });
         this.pruneAcked(m.acks);
         return;
       }
@@ -548,7 +552,7 @@ export class Session<S> {
       this.logic.step(L.state, STEP_MS / 1000, table);
       L.t += STEP_MS;
       steps++;
-      const snap: Snap<S> = { t: L.t, state: structuredClone(L.state), rng: L.rng, acks: { ...L.acks } };
+      const snap: Snap<S> = { t: L.t, state: structuredClone(L.state), rng: L.rng, acks: { ...L.acks }, src: this.id };
       this.buffer.push(snap);
       if (++L.sinceSnap >= SNAP_EVERY) {
         L.sinceSnap = 0;
@@ -572,7 +576,7 @@ export class Session<S> {
     }
     this.lead = { state: null as unknown as S, rng: this.seed | 0, t: now, acks: {}, sinceSnap: 0 };
     this.lead.state = this.logic.setup(this.leadTable());
-    this.buffer.push({ t: now, state: structuredClone(this.lead.state), rng: this.lead.rng, acks: {} });
+    this.buffer.push({ t: now, state: structuredClone(this.lead.state), rng: this.lead.rng, acks: {}, src: this.id });
   }
 
   private broadcast(snap: Snap<S>): void {

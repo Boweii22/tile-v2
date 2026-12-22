@@ -6,6 +6,11 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffd23f">
 <meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Tile</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd23f'/%3E%3Crect x='5' y='8' width='10' height='16' rx='2' fill='%2310201f'/%3E%3Crect x='17' y='10' width='11' height='12' rx='2' fill='%2310201f'/%3E%3Cpath d='M8 17q6-6 14-1' stroke='%23e8391a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <script type="module" src="/src/app/main.ts"></script>
@@ -34,6 +39,7 @@
   <div id="num" aria-hidden="true" hidden></div>
   <div id="bar">
     <button id="pill" type="button" aria-expanded="false" aria-controls="menu"></button>
+    <button id="full" class="lt" type="button" aria-keyshortcuts="F" hidden></button>
     <p id="status" role="status"></p>
   </div>
   <section id="card" class="sheet" aria-labelledby="card-title" hidden>
@@ -52,9 +58,9 @@
       <button id="m-add" class="lt" type="button"></button>
       <button id="m-arrange" class="lt" type="button"></button>
       <button id="m-size" class="lt" type="button"></button>
-      <button id="m-full" class="lt" type="button"></button>
       <button id="m-leave" class="lt" type="button"></button>
     </div>
+    <p id="m-homescreen" class="small" hidden></p>
     <p id="m-insecure" class="small" hidden></p>
     <button id="m-close" type="button"></button>
   </section>

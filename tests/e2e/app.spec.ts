@@ -27,12 +27,13 @@ const tile = <T>(p: Page, f: (t: NonNullable<Window['__tile']>) => T) => p.evalu
  * How far apart two screens draw the fish at the same shared moment, mm.
  * Each page records [renderTime, x, y]; compare at common render times.
  */
-async function disagreement(a: Page, b: Page): Promise<{ p95: number; max: number; n: number }> {
+async function disagreement(a: Page, b: Page, since = -Infinity): Promise<{ p95: number; max: number; n: number }> {
   const ha = await a.evaluate(() => window.__tile!.history());
   const hb = await b.evaluate(() => window.__tile!.history());
   const errs: number[] = [];
   let j = 0;
   for (const [t, x, y] of ha) {
+    if (t < since) continue;
     while (j < hb.length - 2 && hb[j + 1]![0] < t) j++;
     const p = hb[j];
     const q = hb[j + 1];
@@ -42,6 +43,13 @@ async function disagreement(a: Page, b: Page): Promise<{ p95: number; max: numbe
   }
   errs.sort((m, n) => m - n);
   return { p95: errs[Math.floor(errs.length * 0.95)] ?? Infinity, max: errs.at(-1) ?? Infinity, n: errs.length };
+}
+
+/** Controls fade after 3 s; like a person, tap the top of the screen to bring them back first. */
+async function wake(p: Page): Promise<void> {
+  const w = p.viewportSize()!.width;
+  await p.locator('#sea').click({ position: { x: Math.round(w * 0.75), y: 20 } });
+  await expect(p.locator('#bar')).not.toHaveClass(/quiet/);
 }
 
 async function room(browser: Browser) {
@@ -99,6 +107,7 @@ test('the leader leaves mid-swim and the others carry on together', async ({ bro
 test('a device reloads and comes back to its old place', async ({ browser }) => {
   const { phone, laptop } = await room(browser);
   // Move the phone somewhere distinctive with the arrange map's keyboard controls.
+  await wake(phone);
   await phone.click('#pill');
   await phone.click('#m-arrange');
   await expect(laptop.locator('#num')).toBeVisible(); // every screen shows its number
@@ -126,9 +135,35 @@ test('a dropped connection comes back by itself', async ({ browser }) => {
   await phone.context().setOffline(false);
   await expect.poll(() => tile(phone, (t) => t.status()), { timeout: 20_000 }).toBe('');
   await expect.poll(() => tile(phone, (t) => t.count()), { timeout: 15_000 }).toBe(3);
+  // While cut off the screens may drift apart (the leader's world went on
+  // without this one); measure from one second after reconnecting.
+  const since = (await tile(phone, (t) => t.now())) + 1000;
   await phone.waitForTimeout(4000);
-  const d = await disagreement(phone, laptop);
+  const d = await disagreement(phone, laptop, since);
+  console.log('after reconnect:', d);
+  expect(d.n).toBeGreaterThan(50);
   expect(d.p95).toBeLessThan(5);
+});
+
+test('joining goes full screen, and the button and F key toggle it', async ({ browser }) => {
+  const p = await open(browser, 'laptop');
+  const fs = () => p.evaluate(() => !!document.fullscreenElement);
+  await p.click('#s-join');
+  await expect.poll(fs).toBe(true);
+  await expect(p.locator('#full')).toHaveText('Leave full screen');
+  await wake(p);
+  await p.click('#full');
+  await expect.poll(fs).toBe(false);
+  await expect(p.locator('#full')).toHaveText('Full screen');
+  await p.locator('#sea').click({ position: { x: 900, y: 150 } }); // the water, clear of the card
+  await p.keyboard.press('f');
+  await expect.poll(fs).toBe(true);
+  // The room keeps working at the new size.
+  await expect.poll(() => tile(p, (t) => t.device()?.width ?? 0)).toBeGreaterThan(0);
+  await wake(p);
+  await p.click('#pill');
+  await p.click('#m-leave');
+  await expect.poll(fs).toBe(false);
 });
 
 test('a wrong code gets a plain answer', async ({ browser }) => {
@@ -143,6 +178,7 @@ test('the bank-card match changes this screen’s size', async ({ browser }) => 
   await p.click('#s-join');
   await expect.poll(() => tile(p, (t) => t.device())).not.toBeNull();
   const w0 = (await tile(p, (t) => t.device()))!.width;
+  await wake(p);
   await p.click('#pill');
   await p.click('#m-size');
   await p.locator('#size-range').fill('7');

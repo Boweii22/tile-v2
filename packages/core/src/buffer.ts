@@ -17,6 +17,8 @@ export interface Snap<S> {
   state: S;
   rng: number;
   acks: Record<string, number>;
+  /** Which device made it. After a split, the leader's version replaces any other. */
+  src?: string;
 }
 
 export interface Sampled<S> {
@@ -57,6 +59,12 @@ export class SnapshotBuffer<S> {
   }
 
   push(s: Snap<S>): void {
+    // A different author for the same stretch of time means the room split and
+    // rejoined: the newcomer is the leader now, so its version wins from here on.
+    if (s.src !== undefined && this.snaps.some((x) => x.src !== undefined && x.src !== s.src && x.t >= s.t - 0.5)) {
+      this.snaps = this.snaps.filter((x) => x.src === undefined || x.src === s.src || x.t < s.t - 0.5);
+      this.ex = null;
+    }
     const n = this.snaps.length;
     const last = this.snaps[n - 1];
     if (!last || s.t > last.t) {

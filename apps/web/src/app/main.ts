@@ -22,6 +22,7 @@ import type { World } from '@tile/sdk';
 import { t } from '../i18n/index.ts';
 import { redeemCode, RelayTransport, type RelayProblem } from '../net/relay.ts';
 import { ScreenView } from '../runtime/screen.ts';
+import { canFullscreen, enterFullscreen, exitFullscreen, isFullscreen, needsHomeScreenTip, onFullscreenChange, toggleFullscreen } from './fullscreen.ts';
 import { qrSvg } from './qr.ts';
 import { newDeviceId, newSecret, roomLink, savedPlace, savedPxPerMm, savePlace, savePxPerMm, secretFromHash } from './room.ts';
 
@@ -49,6 +50,7 @@ const text: [string, Parameters<typeof t>[0]][] = [
   ['m-leave', 'menu.leave'],
   ['m-close', 'menu.close'],
   ['m-insecure', 'menu.insecure'],
+  ['m-homescreen', 'menu.homeScreen'],
   ['map-title', 'map.title'],
   ['map-body', 'map.body'],
   ['map-done', 'map.done'],
@@ -78,7 +80,10 @@ function showStart(): void {
   document.title = BRAND.name;
 }
 
-$('s-join').addEventListener('click', () => enterRoom(newSecret()));
+$('s-join').addEventListener('click', () => {
+  enterFullscreen(); // inside the tap, which browsers require
+  enterRoom(newSecret());
+});
 
 $('s-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -87,6 +92,7 @@ $('s-form').addEventListener('submit', async (e) => {
   const code = input.value.trim();
   if (!code) return input.focus();
   msg.textContent = '';
+  enterFullscreen(); // now, while this still counts as the tap
   try {
     const secret = await redeemCode(code);
     enterRoom(secret);
@@ -225,7 +231,8 @@ function enterRoom(secret: string): void {
   wakeBar();
   void keepAwake();
   $('m-insecure').hidden = window.isSecureContext;
-  $('m-full').hidden = !document.fullscreenEnabled;
+  showFullButton();
+  $('m-homescreen').hidden = !needsHomeScreenTip();
   $('pill').focus({ preventScroll: true });
 }
 
@@ -233,7 +240,7 @@ function leave(): void {
   live?.stop();
   live = null;
   history.replaceState(null, '', location.pathname);
-  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  exitFullscreen();
   showStart();
   $('s-join').focus();
 }
@@ -297,15 +304,29 @@ $('m-add').addEventListener('click', () => {
 $('m-arrange').addEventListener('click', () => startArrange());
 $('m-size').addEventListener('click', () => startSize());
 $('m-leave').addEventListener('click', () => leave());
-$('m-full').addEventListener('click', () => {
-  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-  else void document.documentElement.requestFullscreen?.().catch(() => {});
-  closeSheets();
+// ---------- full screen ----------
+
+function showFullButton(): void {
+  const b = $('full');
+  b.hidden = !canFullscreen();
+  b.textContent = t(isFullscreen() ? 'menu.exitFullscreen' : 'menu.fullscreen');
+}
+$('full').addEventListener('click', () => {
+  toggleFullscreen();
+  wakeBar();
 });
-document.addEventListener('fullscreenchange', () => {
-  $('m-full').textContent = t(document.fullscreenElement ? 'menu.exitFullscreen' : 'menu.fullscreen');
+onFullscreenChange(() => {
+  showFullButton();
+  wakeBar();
 });
-$('m-full').textContent = t('menu.fullscreen');
+addEventListener('keydown', (e) => {
+  // F toggles full screen, unless someone is typing.
+  if (!live || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((e.key === 'f' || e.key === 'F') && !(e.target instanceof HTMLInputElement)) {
+    e.preventDefault();
+    toggleFullscreen();
+  }
+});
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && live && anySheetOpen()) {
     closeSheets();
@@ -630,6 +651,9 @@ declare global {
       device(): Device | null;
       code(): string;
       status(): string;
+      /** Render delay, ms, and the shared clock's present time. */
+      delay(): number;
+      now(): number;
     };
   }
 }
@@ -655,6 +679,8 @@ window.__tile = {
   device: () => live?.session.device ?? null,
   code: () => $('code').textContent ?? '',
   status: () => $('status').textContent ?? '',
+  delay: () => live?.session.renderDelay ?? 0,
+  now: () => live?.view.frame?.now ?? 0,
 };
 
 // ---------- go ----------
